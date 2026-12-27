@@ -86,3 +86,23 @@ cd app && npx tsc --noEmit
 - التداول الفوري (Spot) فقط، شراء/بيع فوري. لا رافعة ولا فيوتشر.
 - ربط المنصات يحتاج إنترنت للوصول إلى Binance/OKX/Bybit؛ بعض الدول تحظر Binance.
 - التداول الآلي بأموال حقيقية مسؤوليتك القانونية والمالية؛ راجع قوانين بلدك بشأن بورصات العملات الرقمية.
+
+## بناء APK للأندرويد
+
+المتطلبات: JDK 17، Android SDK (platform 37، build-tools 37، NDK 27.1.12297006).
+
+```bash
+cd app
+npm install
+npx expo prebuild --platform android
+echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+export JAVA_HOME=/path/to/jdk-17
+cd android
+./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+# الناتج: app/build/outputs/apk/release/app-release.apk
+```
+
+- APK جاهز مبني: `release/TradeBot-1.0.0.apk` (arm64-v8a + armeabi-v7a، ~31MB، minSdk 24).
+- التوقيع حالياً بمفتاح debug (يكفي للتثبيت المباشر). للنشر على Google Play أنشئ keystore خاصاً وعدّل `signingConfigs.release` في `android/app/build.gradle`.
+- التطبيق يسمح بـ HTTP لعنوان السيرفر المحلي عبر plugin `app/plugins/withCleartext.js`؛ للإنتاج استخدم HTTPS وأزل هذا الـ plugin.
+- التطبيق يحتاج أن يكون الباكند يعمل ومتاحاً من الهاتف (نفس الشبكة أو سيرفر بـ HTTPS).

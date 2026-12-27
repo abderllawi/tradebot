@@ -9,3 +9,10 @@ app/.expo/
 app/dist/
 .DS_Store
 *.log
+
+# native build output / APK artifacts
+release/*.apk
+app/android/local.properties
+app/android/.gradle/
+app/android/app/build/
+app/android/build/
