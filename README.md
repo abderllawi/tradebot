@@ -98,11 +98,11 @@ npx expo prebuild --platform android
 echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 export JAVA_HOME=/path/to/jdk-17
 cd android
-./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+./gradlew :app:assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64
 # الناتج: app/build/outputs/apk/release/app-release.apk
 ```
 
-- APK جاهز مبني: `release/TradeBot-1.0.0.apk` (arm64-v8a + armeabi-v7a، ~31MB، minSdk 24).
+- APK جاهز مبني: `release/TradeBot-1.0.1.apk` (شامل: arm64-v8a + armeabi-v7a + x86 + x86_64، ~64MB، minSdk 24) — يعمل على الهواتف وBlueStacks/المحاكيات.
 - التوقيع حالياً بمفتاح debug (يكفي للتثبيت المباشر). للنشر على Google Play أنشئ keystore خاصاً وعدّل `signingConfigs.release` في `android/app/build.gradle`.
 - التطبيق يسمح بـ HTTP لعنوان السيرفر المحلي عبر plugin `app/plugins/withCleartext.js`؛ للإنتاج استخدم HTTPS وأزل هذا الـ plugin.
 - التطبيق يحتاج أن يكون الباكند يعمل ومتاحاً من الهاتف (نفس الشبكة أو سيرفر بـ HTTPS).
