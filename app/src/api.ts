@@ -273,6 +273,12 @@ export { errMsg };
 /* ---------- API endpoints ---------- */
 
 export const api = {
+  health: () =>
+    request<{ ok: boolean; auth_required: boolean; exchanges: string[] }>('/health', {
+      noAuth: true,
+      timeoutMs: 15000,
+    }),
+
   login: (password: string) =>
     request<LoginResponse>('/auth/login', {
       method: 'POST',
@@ -306,6 +312,7 @@ export const api = {
       `/markets?exchange=${encodeURIComponent(exchange)}&quote=${encodeURIComponent(
         quote,
       )}&search=${encodeURIComponent(search)}`,
+      { timeoutMs: 60000 },
     ),
 
   getAnalysis: (exchange: string, symbol: string, timeframe: string, strategy = 'auto') =>
@@ -313,6 +320,7 @@ export const api = {
       `/agent/analysis?exchange=${encodeURIComponent(exchange)}&symbol=${encodeURIComponent(
         symbol,
       )}&timeframe=${encodeURIComponent(timeframe)}&strategy=${encodeURIComponent(strategy)}`,
+      { timeoutMs: 60000 },
     ),
 
   getBalance: (exchange: string) =>
@@ -336,6 +344,7 @@ export const api = {
       `/agent/signals?exchange=${encodeURIComponent(exchange)}&timeframe=${encodeURIComponent(
         timeframe,
       )}&limit=${limit}`,
+      { timeoutMs: 120000 },
     ),
 
   getTrades: (limit = 50, mode?: string) =>

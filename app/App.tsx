@@ -12,6 +12,8 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  api,
+  ApiError,
   configureApi,
   DEFAULT_SERVER,
   setToken,
@@ -50,7 +52,24 @@ export default function App() {
           stored[k] = v;
         });
         const url = stored[STORAGE_SERVER] || DEFAULT_SERVER;
-        const tok = stored[STORAGE_TOKEN] || null;
+        let tok = stored[STORAGE_TOKEN] || null;
+        if (!active) return;
+        configureApi(url, tok);
+        // Validate a stored token against the server; fall back to login if invalid.
+        if (tok) {
+          try {
+            await api.getAgentConfig();
+          } catch (e) {
+            if (e instanceof ApiError && e.status === 401) {
+              tok = null;
+              try {
+                await AsyncStorage.removeItem(STORAGE_TOKEN);
+              } catch {
+                /* ignore */
+              }
+            }
+          }
+        }
         if (!active) return;
         configureApi(url, tok);
         setServerUrl(url);

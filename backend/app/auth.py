@@ -7,12 +7,14 @@ from .crypto import create_token, verify_token
 
 
 def login(password: str) -> str:
-    if not config.APP_PASSWORD or not hmac.compare_digest(password or "", config.APP_PASSWORD):
+    if config.APP_PASSWORD and not hmac.compare_digest(password or "", config.APP_PASSWORD):
         raise HTTPException(status_code=401, detail="Wrong password")
     return create_token()
 
 
 def require_auth(request: Request) -> None:
+    if not config.APP_PASSWORD:
+        return
     auth = request.headers.get("authorization", "")
     token = ""
     if auth.lower().startswith("bearer "):

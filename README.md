@@ -33,9 +33,9 @@ API_CONTRACT.md     عقد الواجهة بين الباكند والتطبيق
 cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp .env.example .env          # عدّل APP_PASSWORD
-export APP_PASSWORD="كلمة-سر-قوية"    # أو استخدم .env
-.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+cp .env.example .env          # APP_PASSWORD= فارغ = بدون كلمة مرور (وضع مفتوح)
+# أو ضع كلمة مرور: APP_PASSWORD="كلمة-سر-قوية"
+.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --env-file .env
 ```
 
 - قاعدة البيانات: `backend/data/tradebot.db` (SQLite).
@@ -76,7 +76,7 @@ cd app && npx tsc --noEmit
 
 - المفاتيح لا تُخزَّن في التطبيق إطلاقاً؛ ترسل مرة واحدة للسيرفر وتُخزَّن مشفرة بـ Fernet (AES-128-CBC + HMAC).
 - المفاتيح تُستدعى فقط من السيرفر عبر ccxt.
-- كل نقاط النهاية (ما عدا `/health` و`/auth/login`) تتطلب توكن محمي.
+- إذا كان `APP_PASSWORD` فارغاً يعمل الباكند بدون كلمة مرور (للاستخدام المحلي فقط). وإن كان محدداً فكل النقاط (ما عدا `/health` و`/auth/login`) تتطلب توكن محمي.
 - ملف `.env` و`data/` غير متتبعة في git (.gitignore).
 - **قبل الإنتاج**: شغّل خلف HTTPS (reverse proxy)، غيّر `APP_PASSWORD`، وقفل `CORS_ORIGINS` على نطاقك، وفعّل نسخ احتياطي لقاعدة البيانات ومفتاح `.master_key`.
 
@@ -102,7 +102,7 @@ cd android
 # الناتج: app/build/outputs/apk/release/app-release.apk
 ```
 
-- APK جاهز مبني: `release/TradeBot-1.0.1.apk` (شامل: arm64-v8a + armeabi-v7a + x86 + x86_64، ~64MB، minSdk 24) — يعمل على الهواتف وBlueStacks/المحاكيات.
+- APK جاهز مبني: `release/TradeBot-1.0.2.apk` (شامل: arm64-v8a + armeabi-v7a + x86 + x86_64، ~64MB، minSdk 24) — يعمل على الهواتف وBlueStacks/المحاكيات.
 - التوقيع حالياً بمفتاح debug (يكفي للتثبيت المباشر). للنشر على Google Play أنشئ keystore خاصاً وعدّل `signingConfigs.release` في `android/app/build.gradle`.
 - التطبيق يسمح بـ HTTP لعنوان السيرفر المحلي عبر plugin `app/plugins/withCleartext.js`؛ للإنتاج استخدم HTTPS وأزل هذا الـ plugin.
 - التطبيق يحتاج أن يكون الباكند يعمل ومتاحاً من الهاتف (نفس الشبكة أو سيرفر بـ HTTPS).

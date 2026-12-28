@@ -33,3 +33,14 @@ def test_auth_required(client):
     assert client.get("/markets").status_code == 401
     assert client.get("/keys").status_code == 401
     assert client.get("/agent/status").status_code == 401
+
+
+def test_open_mode_without_password(client, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "APP_PASSWORD", "")
+    h = client.get("/health").json()
+    assert h["auth_required"] is False
+    assert client.get("/keys").status_code == 200
+    r = client.post("/auth/login", json={"password": ""})
+    assert r.status_code == 200 and r.json()["token"]

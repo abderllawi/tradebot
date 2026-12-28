@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -23,11 +23,35 @@ export default function LoginScreen({
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authRequired, setAuthRequired] = useState(true);
+  const [checking, setChecking] = useState(false);
+
+  // Ask the server whether a password is needed (empty APP_PASSWORD = open mode).
+  useEffect(() => {
+    let active = true;
+    const t = setTimeout(async () => {
+      const url = serverUrl.trim().replace(/\/+$/, '') || DEFAULT_SERVER;
+      setChecking(true);
+      try {
+        configureApi(url, null);
+        const h = await api.health();
+        if (active) setAuthRequired(h.auth_required !== false);
+      } catch {
+        if (active) setAuthRequired(true);
+      } finally {
+        if (active) setChecking(false);
+      }
+    }, 500);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
+  }, [serverUrl]);
 
   const submit = async () => {
     if (loading) return;
     const url = serverUrl.trim().replace(/\/+$/, '') || DEFAULT_SERVER;
-    if (!password) {
+    if (authRequired && !password) {
       setError('أدخل كلمة المرور');
       return;
     }
@@ -35,7 +59,7 @@ export default function LoginScreen({
     setError(null);
     try {
       configureApi(url, null);
-      const res = await api.login(password);
+      const res = await api.login(authRequired ? password : '');
       if (!res || !res.token) throw new ApiError('استجابة غير صالحة من الخادم');
       configureApi(url, res.token);
       await AsyncStorage.multiSet([
@@ -73,17 +97,23 @@ export default function LoginScreen({
           autoCorrect={false}
           keyboardType="url"
         />
-        <Input
-          label="كلمة المرور"
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Password"
-          secureTextEntry
-          autoCapitalize="none"
-          onSubmitEditing={submit}
-        />
+        {authRequired ? (
+          <Input
+            label="كلمة المرور"
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Password"
+            secureTextEntry
+            autoCapitalize="none"
+            onSubmitEditing={submit}
+          />
+        ) : (
+          <Text style={{ color: colors.green, fontSize: 12, marginBottom: 10 }}>
+            {checking ? 'جاري فحص الخادم...' : 'الخادم يعمل بدون كلمة مرور — اضغط دخول'}
+          </Text>
+        )}
         <ErrorBox message={error} />
-        <Btn title="تسجيل الدخول" onPress={submit} loading={loading} />
+        <Btn title={authRequired ? 'تسجيل الدخول' : 'دخول'} onPress={submit} loading={loading} />
       </Card>
 
       <Text style={{ color: colors.muted, fontSize: 11, textAlign: 'center', marginTop: 10 }}>

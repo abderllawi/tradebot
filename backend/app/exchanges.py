@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from typing import Any
 
@@ -73,7 +74,7 @@ def _make_client(exchange: str, key: dict | None) -> ccxt.Exchange:
     if exchange not in config.SUPPORTED_EXCHANGES:
         raise ValueError(f"Unsupported exchange: {exchange}")
     cls = getattr(ccxt, exchange)
-    opts: dict[str, Any] = {"enableRateLimit": True, "options": {"defaultType": "spot"}}
+    opts: dict[str, Any] = {"enableRateLimit": True, "timeout": 20000, "options": {"defaultType": "spot"}}
     if key:
         opts["apiKey"] = key["api_key"]
         opts["secret"] = key["secret"]
@@ -107,7 +108,12 @@ async def fetch_markets_and_tickers(exchange: str) -> dict[str, Any]:
 
     async def work(c: ccxt.Exchange):
         await c.load_markets()
-        tickers = await c.fetch_tickers()
+        try:
+            tickers = await c.fetch_tickers()
+        except Exception as exc:
+            # Still show the coin list even if tickers fail (geo-block, timeout, etc.)
+            logging.getLogger("exchanges").warning("tickers %s failed: %s", exchange, exc)
+            tickers = {}
         return c, tickers
 
     client, tickers = await _with_client(exchange, None, work)

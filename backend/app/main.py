@@ -42,7 +42,11 @@ async def _ccxt_error(request: Request, exc: ccxt.BaseError):
 
 @app.get("/health")
 async def health() -> dict:
-    return {"ok": True, "exchanges": list(config.SUPPORTED_EXCHANGES)}
+    return {
+        "ok": True,
+        "auth_required": bool(config.APP_PASSWORD),
+        "exchanges": list(config.SUPPORTED_EXCHANGES),
+    }
 
 
 class LoginIn(BaseModel):
